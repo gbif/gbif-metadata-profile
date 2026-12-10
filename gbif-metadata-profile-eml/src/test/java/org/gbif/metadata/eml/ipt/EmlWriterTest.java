@@ -245,7 +245,9 @@ public class EmlWriterTest {
     eml.getKeywords().clear();
     // set directly, as older resources or imported EML can contain them
     eml.addKeywordSet(
-        new KeywordSet(new ArrayList<>(Arrays.asList("species pages", "", " ", null, " Plinian Core ")), "N/A"));
+        new KeywordSet(
+            new ArrayList<>(Arrays.asList("species pages", "", " ", null, " Plinian Core ")),
+            "N/A"));
     eml.addKeywordSet(new KeywordSet(new ArrayList<>(Arrays.asList("", "  ")), "Blank only"));
     eml.addKeywordSet(new KeywordSet(new ArrayList<>(), "Empty"));
 
@@ -259,7 +261,8 @@ public class EmlWriterTest {
 
     Eml eml2 = EmlFactory.build(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
     assertEquals(1, eml2.getKeywords().size());
-    assertEquals(Arrays.asList("species pages", "Plinian Core"), eml2.getKeywords().get(0).getKeywords());
+    assertEquals(
+        Arrays.asList("species pages", "Plinian Core"), eml2.getKeywords().get(0).getKeywords());
   }
 
   @Test
