@@ -13,6 +13,8 @@
  */
 package org.gbif.metadata.eml.ipt;
 
+import org.gbif.metadata.eml.EMLProfileVersion;
+import org.gbif.metadata.eml.EmlValidator;
 import org.gbif.metadata.eml.ipt.model.Address;
 import org.gbif.metadata.eml.ipt.model.Agent;
 import org.gbif.metadata.eml.ipt.model.BBox;
@@ -30,6 +32,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 
 import javax.xml.parsers.ParserConfigurationException;
@@ -228,6 +233,43 @@ public class EmlWriterTest {
       e.printStackTrace();
       fail();
     }
+  }
+
+  /**
+   * Blank keywords are not written, and neither is a keyword set left without keywords: EML requires at least one
+   * non-empty keyword per set. Parsing skips blank keywords too.
+   */
+  @Test
+  public void testBlankKeywordsSkipped() throws Exception {
+    Eml eml = EmlFactory.build(FileUtils.classpathStream("eml/ipt/sample.xml"));
+    eml.getKeywords().clear();
+    // set directly, as older resources or imported EML can contain them
+    eml.addKeywordSet(
+        new KeywordSet(new ArrayList<>(Arrays.asList("species pages", "", " ", null, " Plinian Core ")), "N/A"));
+    eml.addKeywordSet(new KeywordSet(new ArrayList<>(Arrays.asList("", "  ")), "Blank only"));
+    eml.addKeywordSet(new KeywordSet(new ArrayList<>(), "Empty"));
+
+    String xml = IptEmlWriter.writeEmlAsString(eml);
+    assertFalse(xml.contains("<keyword></keyword>"));
+    assertFalse(xml.contains("Blank only"));
+    assertFalse(xml.contains("<keywordThesaurus>Empty</keywordThesaurus>"));
+
+    EmlValidator validator = EmlValidator.newValidator(EMLProfileVersion.GBIF_1_3);
+    validator.validate(xml);
+
+    Eml eml2 = EmlFactory.build(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+    assertEquals(1, eml2.getKeywords().size());
+    assertEquals(Arrays.asList("species pages", "Plinian Core"), eml2.getKeywords().get(0).getKeywords());
+  }
+
+  @Test
+  public void testKeywordSetAddSkipsBlank() {
+    KeywordSet ks = new KeywordSet();
+    ks.add("");
+    ks.add("  ");
+    ks.add(null);
+    ks.add(" bees ");
+    assertEquals(Collections.singletonList("bees"), ks.getKeywords());
   }
 
   @Test

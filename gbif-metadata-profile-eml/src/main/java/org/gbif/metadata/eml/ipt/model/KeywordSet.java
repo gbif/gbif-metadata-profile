@@ -68,12 +68,13 @@ public class KeywordSet implements Serializable {
   }
 
   /**
-   * Adds a keyword to the list. This was added to simplify the Digester based rules definitions
+   * Adds a keyword to the list, trimmed. A blank keyword is skipped: EML requires keywords to be non-empty. This was
+   * added to simplify the Digester based rules definitions
    *
    * @param keyword To add
    */
   public void add(String keyword) {
-    keywords.add(keyword);
+    Optional.ofNullable(StringUtils.trimToNull(keyword)).ifPresent(keywords::add);
   }
 
   /**

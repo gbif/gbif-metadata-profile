@@ -272,13 +272,13 @@
         <#-- Zero or more sets of keywords and an associated thesaurus for each. -->
         <#if (eml.keywords ? size > 0)>
         <#list eml.keywords as ks>
-        <#if (ks.keywordThesaurus)?has_content>
+        <#-- EML needs at least one non-empty keyword per set: skip blank keywords and sets left without any -->
+        <#assign nonBlankKeywords = (ks.keywords![])?filter(k -> k?? && k?trim?has_content)>
+        <#if (ks.keywordThesaurus)?has_content && nonBlankKeywords?has_content>
         <keywordSet>
-            <#if (ks.keywords ? size > 0)>
-            <#list ks.keywords as k>
-            <keyword>${k!""}</keyword>
+            <#list nonBlankKeywords as k>
+            <keyword>${k?trim}</keyword>
             </#list>
-            </#if>
             <keywordThesaurus>${ks.keywordThesaurus!}</keywordThesaurus>
         </keywordSet>
         </#if>
