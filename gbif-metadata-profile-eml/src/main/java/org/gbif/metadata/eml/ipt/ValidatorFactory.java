@@ -13,6 +13,8 @@
  */
 package org.gbif.metadata.eml.ipt;
 
+import org.gbif.metadata.common.util.XmlSecurity;
+
 import java.net.MalformedURLException;
 import java.net.URL;
 
@@ -24,6 +26,10 @@ import org.xml.sax.SAXException;
 
 /**
  * For validation of EML files.
+ *
+ * <p>The validators returned refuse to resolve external entities with the JDK's built-in XML
+ * implementation. To also reject DOCTYPE declarations whatever the implementation, validate
+ * {@code XmlSecurity.secureSource(streamSource)} rather than the stream source itself.
  *
  * @see <a href="http://knb.ecoinformatics.org/emlparser/">EML Parser</a>
  */
@@ -51,8 +57,12 @@ public class ValidatorFactory {
     String schemaLang = "http://www.w3.org/2001/XMLSchema";
     // get validation driver:
     SchemaFactory factory = SchemaFactory.newInstance(schemaLang);
+    XmlSecurity.harden(factory);
     // create schema by reading it from a URL:
     Schema schema = factory.newSchema(new URL(schemaUrl));
-    return schema.newValidator();
+    Validator validator = schema.newValidator();
+    // prevent the validated (untrusted) document from resolving external entities (XXE protection)
+    XmlSecurity.harden(validator);
+    return validator;
   }
 }

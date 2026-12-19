@@ -13,6 +13,8 @@
  */
 package org.gbif.metadata.eml;
 
+import org.gbif.metadata.common.util.XmlSecurity;
+
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -25,7 +27,11 @@ import javax.xml.validation.Validator;
 
 import org.xml.sax.SAXException;
 
-/** GBIF Metadata Profile schema validator utility. */
+/**
+ * GBIF Metadata Profile schema validator utility.
+ *
+ * <p>Documents containing a DOCTYPE declaration are rejected as invalid (XXE protection).
+ */
 @NotThreadSafe
 public class EmlValidator {
 
@@ -43,8 +49,12 @@ public class EmlValidator {
    */
   public static EmlValidator newValidator(EMLProfileVersion version) throws SAXException {
     SchemaFactory factory = SchemaFactory.newInstance(SCHEMA_LANG);
+    XmlSecurity.harden(factory);
     Schema schema = factory.newSchema(new StreamSource(version.getSchemaLocation()));
-    return new EmlValidator(schema.newValidator());
+    Validator validator = schema.newValidator();
+    // prevent the validated (untrusted) document from resolving external entities (XXE protection)
+    XmlSecurity.harden(validator);
+    return new EmlValidator(validator);
   }
 
   /** Private constructor, use {@link #newValidator(EMLProfileVersion)} */
@@ -81,7 +91,8 @@ public class EmlValidator {
    */
   public void validate(StreamSource streamSource) throws InvalidEmlException {
     try {
-      validator.validate(streamSource);
+      // parse with a hardened reader: rejects any DOCTYPE, whatever the XML implementation
+      validator.validate(XmlSecurity.secureSource(streamSource));
     } catch (Exception e) {
       throw new InvalidEmlException(e);
     }

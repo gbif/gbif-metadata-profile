@@ -17,10 +17,13 @@ import org.gbif.api.model.registry.Dataset;
 import org.gbif.api.vocabulary.MetadataType;
 import org.gbif.metadata.common.parse.DatasetWrapper;
 import org.gbif.metadata.common.util.MetadataUtils;
+import org.gbif.metadata.common.util.XmlSecurity;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+
+import javax.xml.parsers.ParserConfigurationException;
 
 import org.apache.commons.beanutils.ConversionException;
 import org.apache.commons.digester3.Digester;
@@ -71,6 +74,12 @@ public class DatasetEmlParser {
     LOG.debug("Parsing EML document");
     Digester digester = new Digester();
     digester.setNamespaceAware(true);
+    // reject DOCTYPE declarations and external entities (XXE protection)
+    try {
+      XmlSecurity.harden(digester.getFactory());
+    } catch (SAXException | ParserConfigurationException e) {
+      throw new IOException("Could not configure a secure XML parser", e);
+    }
     // add digester rules based on parser type
     digester.addRuleSet(new EMLRuleSet());
 

@@ -13,6 +13,7 @@
  */
 package org.gbif.metadata.eml.ipt;
 
+import org.gbif.metadata.common.util.XmlSecurity;
 import org.gbif.metadata.eml.ipt.model.Address;
 import org.gbif.metadata.eml.ipt.model.Agent;
 import org.gbif.metadata.eml.ipt.model.BBox;
@@ -80,6 +81,8 @@ public class EmlFactory {
       throws IOException, SAXException, ParserConfigurationException {
     Digester digester = new Digester();
     digester.setNamespaceAware(true);
+    // reject DOCTYPE declarations and external entities (XXE protection)
+    XmlSecurity.harden(digester.getFactory());
 
     // the agents of each dataset role are collected in the root object and merged into parties
     // after parsing

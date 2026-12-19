@@ -43,6 +43,8 @@ public final class MetadataUtils {
   public static MetadataType detectParserType(InputStream xml) {
     try {
       XMLReader xmlReader = XMLReaderFactory.createXMLReader();
+      // reject DOCTYPE declarations and external entities (XXE protection)
+      XmlSecurity.harden(xmlReader);
       ParserDetectionHandler handler = new ParserDetectionHandler();
       xmlReader.setContentHandler(handler);
       InputSource inputSource = new InputSource(xml);
