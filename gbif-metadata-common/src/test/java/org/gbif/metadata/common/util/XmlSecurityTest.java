@@ -41,7 +41,9 @@ public class XmlSecurityTest {
   private String xxeEml() throws Exception {
     Path secret = Files.write(tmp.resolve("secret.txt"), "SECRET".getBytes(StandardCharsets.UTF_8));
     return "<?xml version=\"1.0\"?>\n"
-        + "<!DOCTYPE eml [<!ENTITY xxe SYSTEM \"" + secret.toUri() + "\">]>\n"
+        + "<!DOCTYPE eml [<!ENTITY xxe SYSTEM \""
+        + secret.toUri()
+        + "\">]>\n"
         + "<eml><dataset><title>&xxe;</title></dataset></eml>";
   }
 

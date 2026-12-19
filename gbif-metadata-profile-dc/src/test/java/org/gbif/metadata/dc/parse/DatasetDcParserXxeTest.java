@@ -31,7 +31,9 @@ public class DatasetDcParserXxeTest {
   private byte[] xxeDc() throws Exception {
     Path secret = Files.write(tmp.resolve("secret.txt"), "SECRET".getBytes(StandardCharsets.UTF_8));
     return ("<?xml version=\"1.0\"?>\n"
-            + "<!DOCTYPE metadata [<!ENTITY xxe SYSTEM \"" + secret.toUri() + "\">]>\n"
+            + "<!DOCTYPE metadata [<!ENTITY xxe SYSTEM \""
+            + secret.toUri()
+            + "\">]>\n"
             + "<metadata xmlns:dc=\"http://purl.org/dc/terms/\"><dc:title>&xxe;</dc:title></metadata>")
         .getBytes(StandardCharsets.UTF_8);
   }
@@ -46,7 +48,6 @@ public class DatasetDcParserXxeTest {
   public void testParseRejectsDoctype() throws Exception {
     byte[] xml = xxeDc();
     assertThrows(
-        IllegalArgumentException.class,
-        () -> DatasetDcParser.parse(new ByteArrayInputStream(xml)));
+        IllegalArgumentException.class, () -> DatasetDcParser.parse(new ByteArrayInputStream(xml)));
   }
 }

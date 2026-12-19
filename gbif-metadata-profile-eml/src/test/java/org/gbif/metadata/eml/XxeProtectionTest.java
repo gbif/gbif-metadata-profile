@@ -78,7 +78,9 @@ public class XxeProtectionTest {
 
   private byte[] xxeEml(String entityUri) {
     return ("<?xml version=\"1.0\"?>\n"
-            + "<!DOCTYPE eml:eml [<!ENTITY xxe SYSTEM \"" + entityUri + "\">]>\n"
+            + "<!DOCTYPE eml:eml [<!ENTITY xxe SYSTEM \""
+            + entityUri
+            + "\">]>\n"
             + "<eml:eml xmlns:eml=\"eml://ecoinformatics.org/eml-2.1.1\" packageId=\"p\" system=\"s\">"
             + "<dataset><title>&xxe;</title></dataset></eml:eml>")
         .getBytes(StandardCharsets.UTF_8);
@@ -87,7 +89,9 @@ public class XxeProtectionTest {
   // a parameter entity is resolved while reading the DOCTYPE, before any element is validated
   private byte[] oobXxeEml() {
     return ("<?xml version=\"1.0\"?>\n"
-            + "<!DOCTYPE eml:eml [<!ENTITY % ext SYSTEM \"" + entityUrl() + "\"> %ext;]>\n"
+            + "<!DOCTYPE eml:eml [<!ENTITY % ext SYSTEM \""
+            + entityUrl()
+            + "\"> %ext;]>\n"
             + "<eml:eml xmlns:eml=\"eml://ecoinformatics.org/eml-2.1.1\" packageId=\"p\" system=\"s\">"
             + "<dataset><title>t</title></dataset></eml:eml>")
         .getBytes(StandardCharsets.UTF_8);

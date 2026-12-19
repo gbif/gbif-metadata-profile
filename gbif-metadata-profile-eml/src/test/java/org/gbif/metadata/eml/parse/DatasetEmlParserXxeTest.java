@@ -31,7 +31,9 @@ public class DatasetEmlParserXxeTest {
   private byte[] xxeEml() throws Exception {
     Path secret = Files.write(tmp.resolve("secret.txt"), "SECRET".getBytes(StandardCharsets.UTF_8));
     return ("<?xml version=\"1.0\"?>\n"
-            + "<!DOCTYPE eml:eml [<!ENTITY xxe SYSTEM \"" + secret.toUri() + "\">]>\n"
+            + "<!DOCTYPE eml:eml [<!ENTITY xxe SYSTEM \""
+            + secret.toUri()
+            + "\">]>\n"
             + "<eml:eml xmlns:eml=\"eml://ecoinformatics.org/eml-2.1.1\" packageId=\"p\" system=\"s\">"
             + "<dataset><title>&xxe;</title></dataset></eml:eml>")
         .getBytes(StandardCharsets.UTF_8);
